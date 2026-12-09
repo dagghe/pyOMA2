@@ -83,10 +83,18 @@ We can now check the results
 
 We can get the modal parameters with the help of an interactive plot calling the ``mpe_from_plot()`` method, or we can get the results "manually" with the ``mpe()`` method.
 
+In the interactive plot, hold ``SHIFT`` and click:
+
+- left button: select the pole closest to the cursor on the stabilisation chart (SSI, pLSCF), or the frequency under the cursor on the singular values plot (FDD, EFDD, FSDD);
+- right button: remove the last selection;
+- middle button: remove the selection closest in frequency to the cursor.
+
+These commands are also listed under *Help* in the plot window. Close the window when you are done: the selected poles or frequencies are then used to extract the modal parameters.
+
 .. code-block:: python
 
     # get the modal parameters with the interactive plot
-    # simp_ex.mpe_from_plot("SSIdat", freqlim=(0,10))
+    # simp_5dof.mpe_from_plot("SSIdat", freqlim=(0,10))
 
     # or manually
     simp_5dof.mpe("SSIdat", sel_freq=[0.89, 2.598, 4.095, 5.261, 6.], order_in="find_min")
