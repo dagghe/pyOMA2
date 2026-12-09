@@ -89,8 +89,8 @@ class SelFromPlot:
             Type of plot to be displayed. Supported values are "FDD", "SSI", and "pLSCF". Default is "FDD".
         """
         self.algo = algo
-        if hasattr(algo.run_params, "step"):
-            self.step = algo.run_params.step
+        # pLSCF has no step parameter: its poles hold one model order per column
+        self.step = getattr(algo.run_params, "step", 1)
 
         self.plot = plot
         self.fs = self.algo.fs
@@ -113,6 +113,10 @@ class SelFromPlot:
             self.plot_svPSD()
 
         self.root.mainloop()
+
+        # The picks are kept in click order while the window is open, so that
+        # SHIFT + right click removes the last one; sort them once at the end.
+        self.sort_selected_poles()
 
         if self.plot in ("SSI", "pLSCF"):
             self.result = self.sel_freq, self.pole_ind
@@ -220,7 +224,6 @@ class SelFromPlot:
         sel = np.argmin(np.abs(freq - self.x_data_pole))
         self.freq_ind.append(sel)
         self.sel_freq.append(freq[sel])
-        self.sort_selected_poles()
 
     def plot_stab(
         self, plot: Literal["SSI", "pLSCF"], update_ticks: bool = False
@@ -280,11 +283,18 @@ class SelFromPlot:
         Fn_poles = self.algo.result.Fn_poles
         rp = self.algo.run_params
 
-        # Reconstruct the actual orders you plotted:
-        orders = np.arange(rp.ordmin, rp.ordmax + 1, rp.step)
+        # stab_plot draws column j of Fn_poles at model order j * step, whatever
+        # the value of ordmin.
+        orders = np.arange(Fn_poles.shape[1]) * self.step
+
+        # Only the orders from ordmin up that have at least one pole can be picked.
+        has_poles = ~np.all(np.isnan(Fn_poles), axis=0)
+        cols = np.flatnonzero((orders >= rp.ordmin) & has_poles)
+        if cols.size == 0:
+            return
 
         # find the closest order to where the user clicked:
-        col_idx = int(np.argmin(np.abs(orders - self.y_data_pole)))
+        col_idx = int(cols[np.argmin(np.abs(orders[cols] - self.y_data_pole))])
 
         # now find the closest frequency in that row of Fn_poles:
         freqs = Fn_poles[:, col_idx]
@@ -293,8 +303,6 @@ class SelFromPlot:
         # store the *actual* order, and the selected frequency:
         self.pole_ind.append(orders[col_idx])
         self.sel_freq.append(freqs[mode_idx])
-
-        self.sort_selected_poles()
 
     def on_click_FDD(self, event) -> None:
         """
@@ -411,10 +419,15 @@ class SelFromPlot:
 
     def sort_selected_poles(self) -> None:
         """
-        Sorts the selected poles based on their frequencies.
+        Sorts the selected poles based on their frequencies, keeping each frequency
+        paired with its model order (SSI, pLSCF) or frequency index (FDD).
         """
         sorted_indices = np.argsort(self.sel_freq)
         self.sel_freq = list(np.array(self.sel_freq)[sorted_indices])
+        if self.plot in ("SSI", "pLSCF"):
+            self.pole_ind = list(np.array(self.pole_ind)[sorted_indices])
+        elif self.plot == "FDD":
+            self.freq_ind = list(np.array(self.freq_ind)[sorted_indices])
 
     def show_help(self) -> None:
         """
@@ -424,7 +437,7 @@ class SelFromPlot:
             "Pole selection help",
             " ",
             "- Select a pole: SHIFT + LEFT mouse button",
-            "- Deselect a pole: SHIFT + RIGHT mouse button",
+            "- Deselect the last selected pole: SHIFT + RIGHT mouse button",
             "- Deselect the closest pole (frequency wise): SHIFT + MIDDLE mouse button",
         ]
         tk.messagebox.showinfo("Picking poles", "\n".join(lines))
