@@ -1412,9 +1412,10 @@ class SSI_MS(_SSIBase[MultiSetupData]):
         sc = self.run_params.sc
         hc = self.run_params.hc
 
-        # Build combined Hankel/observability matrices and retrieve A, C
+        # Build combined Hankel/observability matrices and retrieve A, C for the
+        # model orders 0, step, 2 * step, ..., as SSI_poles reads them
         Obs, A, C = ssi.SSI_multi_setup(
-            Y, self.fs, br, ordmax, step=1, method_hank=method_hank
+            Y, self.fs, br, ordmax, step=step, method_hank=method_hank
         )
 
         # Maximum damping ratio for hard criterion
