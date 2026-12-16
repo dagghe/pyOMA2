@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED] - YYYY-MM-DD
 
+### Fixed
+
+- `SSI_MS` with `step > 1` built its state-space models for every model order but read
+  them as if they were built every `step` orders, so the stabilisation chart showed the
+  poles of order `j` at order `j * step`, `mpe()` with `order_in` used the model of order
+  `order_in / step`, and the models above order `ordmax / step` were built but never
+  used. The models are now built every `step` orders, so for `step > 1`, `result.A` and
+  `result.C` hold `ordmax // step + 1` models, as for `SSI`.
+
 ## [1.4.3] - 2026-09-22
 
 ### Added
