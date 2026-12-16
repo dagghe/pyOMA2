@@ -7,8 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED] - YYYY-MM-DD
 
+### Changed
+
+- SHIFT + right click in the interactive plots removes the last selected pole, as the docs
+  describe; it previously removed the highest selected frequency.
+
 ### Fixed
 
+- SSI `mpe_from_plot()` could pair a picked frequency with the model order of another pick
+  when a higher mode was picked before a lower one; the picks are now sorted together with
+  their orders (and, for FDD, with their frequency indices).
+- The interactive stabilisation chart read the clicked model order from the wrong column
+  of the pole arrays when `ordmin > 0`, and a click mapped to a column without poles
+  raised `ValueError: All-NaN slice encountered`; a click now reads the column drawn at
+  that order, and orders without poles are skipped.
+- `mpe_from_plot()` raised `AttributeError` for pLSCF, whose run parameters have no
+  `step`; the picker now uses one model order per column, as `pLSCF.plot_stab()` does.
 - `SSI_MS` with `step > 1` built its state-space models for every model order but read
   them as if they were built every `step` orders, so the stabilisation chart showed the
   poles of order `j` at order `j * step`, `mpe()` with `order_in` used the model of order
