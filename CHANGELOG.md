@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED] - YYYY-MM-DD
 
+## [1.4.4] - 2026-12-17
+
 ### Changed
 
 - SHIFT + right click in the interactive plots removes the last selected pole, as the docs
