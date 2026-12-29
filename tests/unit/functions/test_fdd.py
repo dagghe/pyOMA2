@@ -130,3 +130,24 @@ def test_EFDD_mpe(input_method: str) -> None:
     assert Xi.shape[0] == len(sel_freq)
     assert Phi.shape == (Sy.shape[0], len(sel_freq))
     assert all([len(per_plot) == 9 for per_plot in PerPlot])
+
+
+@pytest.mark.parametrize("method", ["EFDD", "FSDD"])
+def test_EFDD_mpe_damping(method: str) -> None:
+    """Test that EFDD and FSDD find the damping of a single mode."""
+    fs = 20.0
+    nxseg = 2048
+    freq = np.arange(nxseg // 2 + 1) * fs / nxseg
+    fn, xi = 2.0, 0.02
+    w, wn = 2 * np.pi * freq, 2 * np.pi * fn
+    # PSD matrix of a single mode with a small noise floor
+    psd = np.abs(1 / (wn**2 - w**2 + 2j * xi * wn * w)) ** 2
+    phi = np.array([1.0, 0.5, -0.8])
+    Sy = np.outer(phi, phi)[:, :, None] * psd + 1e-9 * psd.max() * np.eye(3)[:, :, None]
+
+    Fn, Xi, Phi, PerPlot = fdd.EFDD_mpe(
+        Sy=Sy, freq=freq, dt=1 / fs, sel_freq=[fn], methodSy="per", method=method
+    )
+
+    assert Fn[0] == pytest.approx(fn, rel=0.01)
+    assert Xi[0] == pytest.approx(xi, rel=0.05)
