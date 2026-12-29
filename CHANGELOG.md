@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED] - YYYY-MM-DD
 
+### Fixed
+
+- EFDD built its SDOF bell from the square roots of the singular values instead of the
+  singular values (the PSD), so the damping was overestimated: 0.034 instead of 0.02 for
+  a single mode with 2 % damping. EFDD now finds the same damping as FSDD there.
+
 ## [1.4.4] - 2026-12-17
 
 ### Changed

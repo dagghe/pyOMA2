@@ -392,9 +392,13 @@ def SDOF_bellandMS(Sy, dt, sel_fn, phi_FDD, method="FSDD", cm=1, MAClim=0.85, DF
                 ]
             )
         elif method == "EFDD":
+            # Sval holds the square roots of the singular values, while the bell
+            # is made of the singular values (PSD), as the FSDD bell is
             SDOFbell += np.array(
                 [
-                    Sval[csm, csm, l_] if MAC(phi_FDD, Svec[csm, :, l_]) > MAClim else 0
+                    Sval[csm, csm, l_] ** 2
+                    if MAC(phi_FDD, Svec[csm, :, l_]) > MAClim
+                    else 0
                     for l_ in range(int(idxlim[0]), int(idxlim[1]))
                 ]
             )
